@@ -1,5 +1,5 @@
----
 version: "3.9"
+
 services:
   mysql:
     image: mysql:8
@@ -9,21 +9,17 @@ services:
       MYSQL_ROOT_PASSWORD: Test@123
       MYSQL_DATABASE: bankappdb
     ports:
-      - 3306:3306
+      - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test:
-        - CMD
-        - mysqladmin
-        - ping
-        - -h
-        - localhost
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
     networks:
       - bankapp-net
+
   bankapp:
     build:
       context: .
@@ -31,7 +27,7 @@ services:
     container_name: bankapp
     restart: always
     ports:
-      - 8083:8080
+      - "8083:8080"
     depends_on:
       mysql:
         condition: service_healthy
@@ -43,8 +39,10 @@ services:
       SPRING_JPA_SHOW_SQL: "true"
     networks:
       - bankapp-net
+
 volumes:
-  mysql-data: null
+  mysql-data:
+
 networks:
   bankapp-net:
     driver: bridge
